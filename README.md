@@ -22,7 +22,7 @@ git clone --depth 1 https://github.com/saubhagya7dev/Detection-Model.git
 cd Detection-Model
 ```
 
-**2. Create the virtual environment and install dependencies.** The setup script creates `.venv` and installs PyTorch with CUDA 13.2 support and the other dependencies. The app reads the bundled checkpoints directly from `models/`.
+**2. Create the virtual environment and install dependencies.** On Ubuntu and Debian, setup installs `libxcb-cursor0` if missing and may prompt for your sudo password. Run the script as your regular user. It creates `.venv` and installs PyTorch with CUDA 13.2 support and the other dependencies. The app reads the bundled checkpoints directly from `models/`.
 
 ```bash
 ./setup.sh
@@ -58,7 +58,7 @@ To start with your own video, run `.venv/bin/python app.py` and click **Open fil
 
 - **Model selection** — When opening a recording the desktop app chooses IR for files in `Video_IR` or names starting with `IR_` or `Demo_IR_` (case-insensitive), and V otherwise. It loads the newest completed version for that sensor, then falls back to earlier local paths or bundled weights. The model panel shows the checkpoint, saved epoch when available, and active confidence threshold. For a thermal file named `night.mp4` elsewhere, use **Load .pt** to select the infrared checkpoint. Restart without a manual or configured override to resume automatic selection.
 - **Existing models** — Git tracks the bundled `models/V.pt` and `models/IR.pt`. Training writes to numbered subfolders in `models/versions/` and leaves the bundled files intact.
-- **Display** — On Ubuntu with X11, install `libxcb-cursor0` if the Qt xcb plugin fails to load. The optional `v4l-utils` package provides detailed camera modes.
+- **Display** — If you skip setup on Ubuntu or Debian, run `sudo apt-get install libxcb-cursor0` for Qt on X11. The optional `v4l-utils` package provides detailed camera modes.
 
 ![Aerial Monitor reviewing a visible video with drone track 1, its box and score, playback controls and model panel](docs/images/V-review.png)
 
