@@ -22,11 +22,20 @@ git clone --depth 1 https://github.com/saubhagya7dev/Detection-Model.git
 cd Detection-Model
 ```
 
-**2. Create the virtual environment and install dependencies.** On Ubuntu and Debian, setup installs `libxcb-cursor0` if missing and may prompt for your sudo password. Run the script as your regular user. It creates `.venv` and installs PyTorch with CUDA 13.2 support and the other dependencies. The app reads the bundled checkpoints directly from `models/`.
+**2. Create the virtual environment.** Run the setup script from the project folder as your regular user. It automatically creates `.venv` and installs PyTorch with CUDA 13.2 support and the other Python dependencies. On Ubuntu and Debian, it may prompt for your sudo password to install `libxcb-cursor0`.
 
 ```bash
 ./setup.sh
 ```
+
+If you prefer to create the environment yourself, run these commands instead of the single command above. The script reuses `.venv` and installs the dependencies.
+
+```bash
+python3 -m venv .venv
+./setup.sh
+```
+
+To activate the environment in your current terminal, run `source .venv/bin/activate`. You can then use `python` in place of `.venv/bin/python`. Run `deactivate` when you're done.
 
 **3. Launch the app with a sample video.** Run this from the project folder each time you want to start the app. It uses the virtual environment directly, so you don’t need to activate it, even in a new terminal.
 
