@@ -22,30 +22,33 @@ git clone --depth 1 https://github.com/saubhagya7dev/Detection-Model.git
 cd Detection-Model
 ```
 
-**2. Create the virtual environment.** Run the setup script from the project folder as your regular user. It automatically creates `.venv` and installs PyTorch with CUDA 13.2 support and the other Python dependencies. On Ubuntu and Debian, it may prompt for your sudo password to install `libxcb-cursor0`.
-
-```bash
-./setup.sh
-```
-
-If you prefer to create the environment yourself, run these commands instead of the single command above. The script reuses `.venv` and installs the dependencies.
+**2. Create a virtual environment** in the project folder.
 
 ```bash
 python3 -m venv .venv
+```
+
+**3. Activate the virtual environment** in your current terminal.
+
+```bash
+source .venv/bin/activate
+```
+
+**4. Install dependencies** from the same terminal. Run setup as your regular user.
+
+```bash
 ./setup.sh
 ```
 
-To activate the environment in your current terminal, run `source .venv/bin/activate`. You can then use `python` in place of `.venv/bin/python`. Run `deactivate` when you're done.
+Setup installs PyTorch and the other Python packages inside `.venv`. On Ubuntu and Debian, it may ask for your sudo password to install `libxcb-cursor0`, a system library Qt needs for X11.
 
-**3. Launch the app with a sample video.** Run this from the project folder each time you want to start the app. It uses the virtual environment directly, so you don’t need to activate it, even in a new terminal.
+**5. Launch the app** without loading a video.
 
 ```bash
-.venv/bin/python app.py --source datasets/videos/Video_V/V_DRONE_021.mp4
+.venv/bin/python app.py
 ```
 
-When the video opens, check that the model panel shows **V** and **CUDA**. Click **Open file** and choose `datasets/videos/Video_IR/IR_HELICOPTER_021.mp4` to try infrared. The panel should switch to **IR**.
-
-To start with your own video, run `.venv/bin/python app.py` and click **Open file**.
+Click **Open file** when you're ready to choose a video. To launch the app again from a new terminal, open the project folder and repeat step 5. The command uses the virtual environment directly.
 
 [Quick start](#quick-start) · [Setup options](#setup-options) · [Desktop controls](#desktop-controls) · [Tracking](#tracking) · [Video export](#video-export) · [Architecture](#architecture) · [Validation](#validation) · [Training](#training) · [Troubleshooting](#troubleshooting)
 
