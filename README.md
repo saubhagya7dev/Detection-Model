@@ -56,6 +56,7 @@ Click **Open file** when you're ready to choose a video. To launch the app again
 
 | Location | Contents |
 |---|---|
+| [datasets/aerial_v2_Dataset](datasets/aerial_v2_Dataset) | Visible frames and YOLO labels derived from V1 videos. See the folder README for the local export and review notes. |
 | [datasets/aerial_v1_Dataset/images/yolo](datasets/aerial_v1_Dataset/images/yolo) | Images and matching YOLO labels used for training and validation |
 | [datasets/aerial_v1_Dataset/images/test](datasets/aerial_v1_Dataset/images/test) | Additional **training** images in `img/` and annotations in `xml/`. This folder is included in training and cannot serve as an independent test set. |
 | [datasets/aerial_v1_Dataset/images/voc](datasets/aerial_v1_Dataset/images/voc) | Original XML collection retained for reference. Its images already appear in the YOLO collection. |
