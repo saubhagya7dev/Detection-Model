@@ -56,11 +56,10 @@ Click **Open file** when you're ready to choose a video. To launch the app again
 
 | Location | Contents |
 |---|---|
-| [datasets/images/yolo](datasets/images/yolo) | Images and matching YOLO labels used for training and validation |
-| [datasets/images/test](datasets/images/test) | Additional **training** images in `img/` and annotations in `xml/`. This folder is included in training and cannot serve as an independent test set. |
-| [datasets/images/voc](datasets/images/voc) | Original XML collection retained for reference. Its images already appear in the YOLO collection. |
-| [datasets/videos](datasets/videos) | `Video_V/` and `Video_IR/` contain MP4 files alongside their MATLAB labels. The spreadsheet and MATLAB example are in the parent folder. |
-| [datasets/audio](datasets/audio) | Original audio clips, excluded from both trainers |
+| [datasets/aerial_v1_Dataset/images/yolo](datasets/aerial_v1_Dataset/images/yolo) | Images and matching YOLO labels used for training and validation |
+| [datasets/aerial_v1_Dataset/images/test](datasets/aerial_v1_Dataset/images/test) | Additional **training** images in `img/` and annotations in `xml/`. This folder is included in training and cannot serve as an independent test set. |
+| [datasets/aerial_v1_Dataset/images/voc](datasets/aerial_v1_Dataset/images/voc) | Original XML collection retained for reference. Its images already appear in the YOLO collection. |
+| [datasets/aerial_v1_Dataset/videos](datasets/aerial_v1_Dataset/videos) | `Video_V/` and `Video_IR/` contain MP4 files alongside their MATLAB labels. The spreadsheet and MATLAB example are in the parent folder. |
 | [examples](examples) | Demo videos and sample images for playback and tests |
 | [aerial](aerial) and [hda](hda) | Desktop and training components, and the separate command-line inference package |
 | [models](models) | Bundled weights in `models/` and trained checkpoints in `models/versions/` |
@@ -155,8 +154,8 @@ The examples below use the bundled weights. For a trained model, use the corresp
 For **every decodable frame** of a recording, use the command line. Pick a new output path each time because existing output files are replaced.
 
 ```bash
-.venv/bin/python detector.py predict datasets/videos/Video_V/V_DRONE_021.mp4 --weights models/V.pt --output runs/visible-tracked.mp4
-.venv/bin/python detector.py predict datasets/videos/Video_IR/IR_HELICOPTER_021.mp4 --weights models/IR.pt --output runs/infrared-tracked.mp4
+.venv/bin/python detector.py predict datasets/aerial_v1_Dataset/videos/Video_V/V_DRONE_021.mp4 --weights models/V.pt --output runs/visible-tracked.mp4
+.venv/bin/python detector.py predict datasets/aerial_v1_Dataset/videos/Video_IR/IR_HELICOPTER_021.mp4 --weights models/IR.pt --output runs/infrared-tracked.mp4
 ```
 
 - With `--output` alone, the command runs without opening a window.
@@ -263,7 +262,7 @@ For a side-by-side comparison, run `.venv/bin/python compare.py` with both `V.pt
 
 ## Training
 
-The training pipeline uses the video files and their paired MATLAB labels. It takes the class from the filename and the location from the annotation. The two sensors train independently. The audio clips are separate research data and are unused by this detector.
+The training pipeline uses the video files and their paired MATLAB labels. It takes the class from the filename and the location from the annotation. The two sensors train independently.
 
 ```mermaid
 flowchart TD
@@ -305,7 +304,7 @@ Legacy checkpoint links point to specific versions and do not follow future runs
 
 ### Fine-tune both models from video
 
-Run the first command to check the starting weights and decode the sampled frames without training. The second starts training, first on `datasets/videos/Video_V` and then on `datasets/videos/Video_IR`.
+Run the first command to check the starting weights and decode the sampled frames without training. The second starts training, first on `datasets/aerial_v1_Dataset/videos/Video_V` and then on `datasets/aerial_v1_Dataset/videos/Video_IR`.
 
 ```bash
 .venv/bin/python train_videos.py --check
@@ -364,10 +363,10 @@ The app reads video pixels locally and has no flight control or telemetry interf
 
 ## Dataset and references
 
-The [Svanström drone detection dataset](https://doi.org/10.5281/zenodo.5500576) includes 365 infrared videos, 285 visible videos and 90 audio clips. The dataset description lists 203,328 annotated images across the full video collection. The audio labels are drone, helicopter and background.
+The [Svanström drone detection dataset](https://doi.org/10.5281/zenodo.5500576) includes 365 infrared videos, 285 visible videos and 90 audio clips. The dataset description lists 203,328 annotated images across the full video collection. This repository omits the audio clips.
 
-- [Video descriptions](datasets/videos/Video_dataset_description.xlsx)
-- [MATLAB dataset creation example](datasets/videos/Create_a_dataset_from_videos_and_labels.m)
+- [Video descriptions](datasets/aerial_v1_Dataset/videos/Video_dataset_description.xlsx)
+- [MATLAB dataset creation example](datasets/aerial_v1_Dataset/videos/Create_a_dataset_from_videos_and_labels.m)
 - [CC0 1.0 license](LICENSE)
 - [Related research on visual detection](https://www.mdpi.com/2504-446x/6/11/317)
 
@@ -389,7 +388,7 @@ The project reads labels in Python with
 ```python
 from mcos_decoder import load_groundtruth
 
-bboxes = load_groundtruth("datasets/videos/Video_IR/IR_DRONE_001_LABELS.mat")
+bboxes = load_groundtruth("datasets/aerial_v1_Dataset/videos/Video_IR/IR_DRONE_001_LABELS.mat")
 # → list[(x, y, w, h) | None] of length n_frames
 # Each entry is the per-frame bbox in pixels, or None when target absent.
 
