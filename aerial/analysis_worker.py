@@ -11,7 +11,7 @@ class Analysis:
         if not Path(path).is_file():
             raise FileNotFoundError(path)
         import torch
-        from detector import inference_model, SIZES
+        from aerial.model import inference_model, SIZES
         torch.set_num_threads(4)
         self.device = 'cuda' if device != 'cpu' and torch.cuda.is_available() else 'cpu'
         checkpoint = torch.load(path, map_location='cpu', weights_only=True)
@@ -34,7 +34,7 @@ class Analysis:
 
     def process(self, packet, live, review_ids=None):
         import torch
-        from detector import predictions
+        from aerial.model import predictions
         seq, stamp, index, frame = packet
         frame = render_ir(frame)
         try:
