@@ -35,3 +35,13 @@ From the project root, run the following with original data and weights. Back up
 ```
 
 After relocating the dataset, rerun check.py to regenerate the absolute YAML paths. The initial export and review files are tracked in Git. The dataset ignore rules exclude newly generated media and review files from automatic staging.
+
+## Phase 2 review
+
+Use [reviewed.yaml](reviewed.yaml) for the filtered export. It retains 13,129 training, 2,790 validation and 2,818 test images. The original files and split assignments are unchanged. [Decisions](review/decisions.csv) records all 20,000 results. Of 716 flagged crops, 500 were retained and 216 held out.
+
+All JPEGs matched the corresponding source frame or crop when re-encoded locally. All 14,000 positive labels matched the source boxes and classes. All 6,000 background crops cleared the annotated box by at least 24 pixels. The review included visual inspection of all flagged contact sheets, selected neighboring frames, a positive sample and low-contrast box crops. Other checks were automated. Source agreement cannot establish that every object was labeled.
+
+The 1,263 holds are precautionary. They include 909 backgrounds from bird clips, 85 from four clips with ambiguous objects or clutter, 168 with isolated dark marks, 14 positives in a drifting bird track and 87 other boxes with grayscale range at most 10. Some faint objects and legitimate backgrounds may be excluded. Measure false alarms on independent unfiltered videos.
+
+Run `.venv/bin/python datasets/aerial_v2_Dataset/review_dataset.py` from the project root to repeat the checks and regenerate the reviewed lists, decisions and local YAML path. This requires the V1 videos, original MATLAB annotations and matching video/JPEG codecs. The hold rules apply to this export only.
