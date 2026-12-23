@@ -1,6 +1,6 @@
 # Aerial Monitor
 
-[![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.15.0](https://img.shields.io/badge/PyTorch-2.15.0-C84125?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![TorchVision 0.29.2](https://img.shields.io/badge/TorchVision-0.29.2-C84125)](https://pytorch.org/vision/)
 [![OpenCV 5.1.0.95](https://img.shields.io/badge/OpenCV-5.1.0.95-5145CD?logo=opencv&logoColor=white)](https://opencv.org/)
@@ -11,9 +11,11 @@
 
 A Linux desktop app for reviewing **visible and infrared video** of drones, birds, airplanes and helicopters. Open a recording to follow objects across frames, inspect scores and export detections. Connect a USB camera or capture card for a live preview. Processing runs locally with PyTorch, OpenCV and Qt.
 
+**Visible model V3** reached 74.3% precision and 78.3% recall on the reviewed 2,901-image test split. Fixed-wing hobby aircraft remain difficult. Only 4 of 83 matched the drone class and box criteria. [Read the model card and reproduction steps](docs/V3.md) before interpreting these results.
+
 ## Quick start
 
-Use a Linux desktop with an NVIDIA GPU and a driver compatible with CUDA 13.2. You’ll also need Git and Python 3.14 with `venv` support available as `python3`. Both trained models and sample videos are included.
+Use a Linux desktop with an NVIDIA GPU and a driver compatible with CUDA 13.2. You’ll also need Git and Python 3.12+ with `venv` support available as `python3`. Both trained models and sample videos are included.
 
 **1. Clone the repository.** If you already have a copy, open a terminal in the project folder and skip to step 2.
 
@@ -227,14 +229,27 @@ Inference combines adjacent convolution and batch normalization layers and uses 
 | [analysis_worker.py](aerial/analysis_worker.py) | Checkpoint loading, device fallback and frame analysis |
 | [detector.py](detector.py) | Model, training, prediction and evaluation |
 | [infrared.py](aerial/infrared.py) and [overlay.py](aerial/overlay.py) | Image conversion and label drawing |
+| [model.py](aerial/model.py) | Shared model, loss, preprocessing and decoding |
+| [experiments](aerial/experiments/) | Training views, candidate runs, validation, comparison and local release |
 | [tracking.py](aerial/tracking.py) | Short-term motion estimates and one-to-one ID matching |
 | [metrics.py](aerial/metrics.py) and [compare.py](compare.py) | Per-class counts, threshold selection and model comparison |
 
-## Validation
+## Visible V3 evaluation
 
-Both earlier projects shared an encoder and architecture but had different learned detection heads. The current version uses freshly trained heads, sensor-specific score thresholds and overlap filtering across classes.
+The app selects the latest completed checkpoint independently for each sensor. V3 uses a 0.35 score cutoff. The infrared model remains at V1. Load an earlier checkpoint with **Load .pt**.
 
-| Sensor | Original F1 | Upgraded folder F1 | Current F1 | Current precision | Current recall |
+| Visible checkpoint | Precision | Recall | F1 | Extra boxes on 40 ORQA samples |
+| --- | ---: | ---: | ---: | ---: |
+| V2 | 66.1% | 77.3% | 71.3% | 58 |
+| V3 | 74.3% | 78.3% | 76.3% | 28 |
+
+The first three metrics pool matches on the reviewed image test split. The last column uses a separate point-based video check. [Full evaluation](docs/V3.md) covers scene overlap, weaker classes, training and rollback.
+
+## Historical V1 video validation
+
+Both earlier projects shared an encoder and architecture but had different learned detection heads. The V1 baseline uses separately trained heads, sensor-specific score thresholds and overlap filtering across classes.
+
+| Sensor | Original F1 | Upgraded folder F1 | V1 F1 | V1 precision | V1 recall |
 |---|---:|---:|---:|---:|---:|
 | Visible | 48.2% | 46.9% | **64.0%** | 60.5% | 68.0% |
 | Infrared | 44.2% | 43.4% | **59.9%** | 58.7% | 61.2% |
@@ -250,7 +265,7 @@ Both earlier projects shared an encoder and architecture but had different learn
 
 **Where the model struggles.** Visible drone recall fell from 86.2% to 73.4% compared with the original model. Infrared birds still generate more false detections than true positives. The same validation clips helped select the checkpoints and thresholds, so performance on unfamiliar footage may be lower.
 
-These commands evaluate the bundled checkpoints. To evaluate a trained version, replace the path with its checkpoint, for example `models/versions/v0006/V.pt` if available. Each command prints true positives, false positives, false negatives, precision, recall and F1 by class and overall.
+These commands evaluate the bundled checkpoints. To evaluate a trained version, replace the path with its checkpoint, for example `models/versions/v6/V.pt` if available. Each command prints true positives, false positives, false negatives, precision, recall and F1 by class and overall.
 
 ```bash
 .venv/bin/python detector.py evaluate --weights models/V.pt
@@ -262,6 +277,10 @@ Evaluation samples every 60th validation frame. A match requires the correct cla
 For a side-by-side comparison, run `.venv/bin/python compare.py` with both `V.pt` and `IR.pt` in each of `runs/original/`, `runs/upgraded/` and `runs/merged/`. See [MODEL_RESULTS.md](docs/MODEL_RESULTS.md) for the individual comparisons and [PERFORMANCE.md](docs/PERFORMANCE.md) for the earlier preview benchmark.
 
 ## Training
+
+For the V3 image experiments, see [the training recipe](docs/V3.md#reproduction). The earlier training paths below are still available.
+
+### Original video pipeline
 
 The training pipeline uses the video files and their paired MATLAB labels. It takes the class from the filename and the location from the annotation. The two sensors train independently.
 
@@ -288,9 +307,26 @@ flowchart TD
 
 The split reserves roughly 20% of the clips per class before filtering. This keeps frames from the same video together. Clips with no decoded boxes or a frame-count mismatch greater than one are skipped. With a one-frame difference the loader aligns from the start and drops the unmatched tail.
 
+### Fine-tune the visible model on reviewed images
+
+Run these commands from the repository root. The first checks the manifests and weights and exercises one training batch and one validation batch without saving changes. The second starts the full run.
+
+```bash
+.venv/bin/python train_images.py --reviewed --weights models/versions/v1/V.pt --check
+.venv/bin/python train_images.py --reviewed --weights models/versions/v1/V.pt --epochs 10 --batch-size 8 --lr 0.0001
+```
+
+Keep `--reviewed` on both commands. Omitting it selects the legacy drone-only dataset. The reviewed run combines 13,129 V2 training images with 259 fixed-wing examples and validates on 2,790 plus 54 images. Both test splits stay separate. V2 empty labels supply background examples. Fixed-wing class 0 maps to DRONE, while V2 class 0 remains AIRPLANE.
+
+CUDA is selected automatically when available. Reduce the batch size to 4 if GPU memory runs out. Only the detector head is trained. The lowest validation loss selects the checkpoint and the starting confidence threshold is retained. Validation loss alone does not measure false alarms. Compare with the baseline on independent recordings since the starting weights may have seen some V2 clips.
+
+The V2 images come from V1 visible videos. This run does not add the separate V1 still-image folders or replay raw videos. Do not concatenate the legacy YOLO and VOC folders directly because their images overlap.
+
 ### Model versions
 
-Run `.venv/bin/python -m aerial.versions` to see the local history and active paths. Each training command reserves one numbered folder under `models/versions/`, such as `v0007/`. A completed folder contains:
+The baseline in `models/versions/v1/` holds copies of both bundled checkpoints. With only the baseline present, the first training command above that saves weights writes `models/versions/v2/V.pt`. The app keeps using `v1/IR.pt` for infrared. A check does not reserve a version. Each subsequent run gets the next available number, including after an interrupted run. Older padded names such as `v0006` are still readable.
+
+Run `.venv/bin/python -m aerial.versions` to see the local history and active paths. Each training command reserves one numbered folder under `models/versions/`, such as `v2/`. A completed folder contains:
 
 - `V.pt` for visible training, `IR.pt` for infrared training, or both for a combined video run.
 - `manifest.json` with the source checkpoint for each sensor, timestamp, settings, selected epoch, threshold and validation metric when available. Imported checkpoints only have the metadata available at import.
@@ -299,7 +335,7 @@ The image trainer (`.venv/bin/python train_images.py`) starts from the newest co
 
 The desktop app and `./run` use the highest completed version number for the requested sensor and its saved threshold. An image run leaves the infrared selection unchanged. Incomplete runs have no manifest and are skipped. A new version can score lower than an earlier version. Compare checkpoints on the same validation set before deciding which to use.
 
-Git ignores `models/versions/` and `runs/`. Back up `models/versions/` to keep local training history. Older installations can still read `runs/versions/`. New runs continue the numbering in `models/versions/`. If `runs/versions/` is a compatibility link, it points to the same files.
+The V1 and V3 release folders are eligible for version control. Git ignores other training runs under `models/versions/` and `runs/`. Back up `models/versions/` to keep local training history. Older installations can still read `runs/versions/`. New runs continue the numbering in `models/versions/`. If `runs/versions/` is a compatibility link, it points to the same files.
 
 Legacy checkpoint links point to specific versions and do not follow future runs. Optional output paths (`train_images.py --output`, `train_videos.py --output-dir`, and `detector.py train --weights`) create links to the new version. Omit them for repeated training.
 
