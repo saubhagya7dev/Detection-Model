@@ -1,0 +1,210 @@
+{
+  "split": "val",
+  "images": 2844,
+  "checkpoints": [
+    {
+      "threshold": 0.35,
+      "precision": 0.7603620771796094,
+      "recall": 0.7531854648419065,
+      "f1": 0.7567567567567568,
+      "macro_f1": 0.7672257534419815,
+      "counts": {
+        "AIRPLANE": [
+          539,
+          125,
+          211
+        ],
+        "BIRD": [
+          354,
+          84,
+          62
+        ],
+        "DRONE": [
+          593,
+          266,
+          210
+        ],
+        "HELICOPTER": [
+          110,
+          28,
+          40
+        ]
+      },
+      "backgrounds": 725,
+      "alarms": 8,
+      "at_035": {
+        "threshold": 0.35,
+        "precision": 0.7603620771796094,
+        "recall": 0.7531854648419065,
+        "f1": 0.7567567567567568,
+        "macro_f1": 0.7672257534419815,
+        "counts": {
+          "AIRPLANE": [
+            539,
+            125,
+            211
+          ],
+          "BIRD": [
+            354,
+            84,
+            62
+          ],
+          "DRONE": [
+            593,
+            266,
+            210
+          ],
+          "HELICOPTER": [
+            110,
+            28,
+            40
+          ]
+        },
+        "backgrounds": 725,
+        "alarms": 8
+      },
+      "fixed_wing": {
+        "threshold": 0.35,
+        "precision": 0.11764705882352941,
+        "recall": 0.07407407407407407,
+        "f1": 0.09090909090909091,
+        "macro_f1": 0.031746031746031744,
+        "counts": {
+          "AIRPLANE": [
+            0,
+            12,
+            0
+          ],
+          "BIRD": [
+            0,
+            0,
+            0
+          ],
+          "DRONE": [
+            4,
+            5,
+            50
+          ],
+          "HELICOPTER": [
+            0,
+            13,
+            0
+          ]
+        },
+        "backgrounds": 0,
+        "alarms": 0
+      },
+      "weights": "models/versions/v3/V.pt",
+      "sha256": "71e729bec1ecc2be65283d5136aa880bdcea717226519f2dd10ce3cd88111a66",
+      "orqa": {
+        "samples": 40,
+        "visible": 39,
+        "hits": 23,
+        "extra": 28,
+        "empty": 7
+      }
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.7146260123868509,
+      "recall": 0.7078810759792354,
+      "f1": 0.7112375533428165,
+      "macro_f1": 0.7279542027665582,
+      "counts": {
+        "AIRPLANE": [
+          452,
+          103,
+          298
+        ],
+        "BIRD": [
+          330,
+          83,
+          86
+        ],
+        "DRONE": [
+          622,
+          400,
+          181
+        ],
+        "HELICOPTER": [
+          96,
+          13,
+          54
+        ]
+      },
+      "backgrounds": 725,
+      "alarms": 8,
+      "at_035": {
+        "threshold": 0.35,
+        "precision": 0.7146260123868509,
+        "recall": 0.7078810759792354,
+        "f1": 0.7112375533428165,
+        "macro_f1": 0.7279542027665582,
+        "counts": {
+          "AIRPLANE": [
+            452,
+            103,
+            298
+          ],
+          "BIRD": [
+            330,
+            83,
+            86
+          ],
+          "DRONE": [
+            622,
+            400,
+            181
+          ],
+          "HELICOPTER": [
+            96,
+            13,
+            54
+          ]
+        },
+        "backgrounds": 725,
+        "alarms": 8
+      },
+      "fixed_wing": {
+        "threshold": 0.35,
+        "precision": 0.3055555555555556,
+        "recall": 0.2037037037037037,
+        "f1": 0.24444444444444444,
+        "macro_f1": 0.06321839080459771,
+        "counts": {
+          "AIRPLANE": [
+            0,
+            2,
+            0
+          ],
+          "BIRD": [
+            0,
+            0,
+            0
+          ],
+          "DRONE": [
+            11,
+            22,
+            43
+          ],
+          "HELICOPTER": [
+            0,
+            1,
+            0
+          ]
+        },
+        "backgrounds": 0,
+        "alarms": 0
+      },
+      "weights": "runs/gliders/V.pt",
+      "sha256": "a70ffd2d6c42ff9727e480f7d8f26d451e4403d14edc62f7c45f4290d6889fff",
+      "orqa": {
+        "samples": 40,
+        "visible": 39,
+        "hits": 30,
+        "extra": 42,
+        "empty": 3
+      }
+    }
+  ]
+}

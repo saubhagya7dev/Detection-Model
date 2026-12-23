@@ -1,0 +1,86 @@
+{
+  "split": "test",
+  "images": 2901,
+  "checkpoints": [
+    {
+      "threshold": 0.3,
+      "precision": 0.6614173228346457,
+      "recall": 0.7734806629834254,
+      "f1": 0.7130730050933786,
+      "macro_f1": 0.713206445655123,
+      "counts": {
+        "AIRPLANE": [
+          689,
+          264,
+          61
+        ],
+        "BIRD": [
+          338,
+          259,
+          102
+        ],
+        "DRONE": [
+          536,
+          290,
+          296
+        ],
+        "HELICOPTER": [
+          117,
+          47,
+          33
+        ]
+      },
+      "backgrounds": 729,
+      "alarms": 20,
+      "weights": "models/versions/v2/V.pt",
+      "sha256": "24432ce2d179ceb2646847a4c8c4b0d0d04e733e1a509d432d24fbe47cb63dae",
+      "orqa": {
+        "samples": 40,
+        "visible": 39,
+        "hits": 21,
+        "extra": 58,
+        "empty": 2
+      }
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.7434440559440559,
+      "recall": 0.7831491712707183,
+      "f1": 0.762780269058296,
+      "macro_f1": 0.7495732473100649,
+      "counts": {
+        "AIRPLANE": [
+          684,
+          163,
+          66
+        ],
+        "BIRD": [
+          327,
+          171,
+          113
+        ],
+        "DRONE": [
+          586,
+          222,
+          246
+        ],
+        "HELICOPTER": [
+          104,
+          31,
+          46
+        ]
+      },
+      "backgrounds": 729,
+      "alarms": 16,
+      "weights": "runs/recall/V.pt",
+      "sha256": "71e729bec1ecc2be65283d5136aa880bdcea717226519f2dd10ce3cd88111a66",
+      "orqa": {
+        "samples": 40,
+        "visible": 39,
+        "hits": 23,
+        "extra": 28,
+        "empty": 7
+      }
+    }
+  ]
+}

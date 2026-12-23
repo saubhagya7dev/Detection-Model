@@ -1,0 +1,16 @@
+{
+  "v2": {
+    "frames": 1185,
+    "boxes": 2410,
+    "multiple": 727,
+    "empty": 85,
+    "threshold": 0.3
+  },
+  "v3": {
+    "frames": 1185,
+    "boxes": 1683,
+    "multiple": 486,
+    "empty": 179,
+    "threshold": 0.35
+  }
+}

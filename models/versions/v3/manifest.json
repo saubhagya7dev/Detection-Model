@@ -1,0 +1,25 @@
+{
+  "version": "v3",
+  "kind": "civilian-images",
+  "settings": {
+    "baseline_sha256": "24432ce2d179ceb2646847a4c8c4b0d0d04e733e1a509d432d24fbe47cb63dae",
+    "sha256": "71e729bec1ecc2be65283d5136aa880bdcea717226519f2dd10ce3cd88111a66",
+    "candidate": "runs/recall/V.pt",
+    "comparison": "docs/benchmarks/visible-test.json",
+    "components": {
+      "models/versions/v2/V.pt": "24432ce2d179ceb2646847a4c8c4b0d0d04e733e1a509d432d24fbe47cb63dae",
+      "runs/civilian/V.pt": "c8b77a100a8cea12c6a707d4fa538cded14813886a8251a85ae64921e853f361",
+      "runs/outdoor/V.pt": "5b62e11cfe26ec9b90343db8b1f2180ce5d2531b3a080e959c7a937b16ecb6c8"
+    }
+  },
+  "created": "2026-12-23T10:34:18.565309+00:00",
+  "sources": {
+    "V": "models/versions/v2/V.pt"
+  },
+  "results": {
+    "V": {
+      "threshold": 0.35,
+      "macro_f1": 0.7672257534419815
+    }
+  }
+}
