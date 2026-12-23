@@ -1,0 +1,7 @@
+path: /home/chikoo/Documents/code/Detection-Model/datasets/civilian_fixed_wing
+train: images/train
+val: images/val
+test: images/test
+nc: 1
+names:
+  0: FIXED_WING_UAV
