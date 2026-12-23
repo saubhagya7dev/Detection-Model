@@ -4,14 +4,15 @@ start = time.monotonic()
 import tempfile
 import statistics
 import cv2
-from app import QApplication, Console, ROOT, STYLE, settings
+from aerial.paths import VIDEOS
+from app import QApplication, Console, STYLE, settings
 
 with tempfile.TemporaryDirectory() as folder:
     app = QApplication([])
     app.setStyleSheet(STYLE)
     window = Console(dict(settings(), recordings=folder, checkpoint='', source=''))
     window.show()
-    window.start(str(ROOT/'datasets/videos/Video_V/V_DRONE_017.mp4'))
+    window.start(str(VIDEOS/'Video_V/V_DRONE_017.mp4'))
     source = window.source
     ages, memory = [], []
     last = 0

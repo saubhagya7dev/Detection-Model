@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import cv2
+from aerial.paths import VIDEOS
 import numpy as np
 import torch
 
@@ -187,7 +188,7 @@ class MonitorTests(unittest.TestCase):
                     {'class':'BIRD','id':4,'score':.875,'frame':index,'box':[2,3,20,30]}]
         try:
             window.model = Fixture()
-            window.start(str(ROOT/'datasets/videos/Video_V/V_DRONE_017.mp4'))
+            window.start(str(VIDEOS/'Video_V/V_DRONE_017.mp4'))
             self.wait_for(lambda: window.rendered is not None)
             window.pause_seek()
             self.assertIn('87.5%',window.result.text())

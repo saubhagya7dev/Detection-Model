@@ -3,5 +3,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "runs"
-IMAGES = ROOT / "datasets" / "images"
-VIDEOS = ROOT / "datasets" / "videos"
+DATASET_V1 = ROOT / "datasets" / "aerial_v1_Dataset"
+IMAGES = DATASET_V1 / "images"
+VIDEOS = DATASET_V1 / "videos"
