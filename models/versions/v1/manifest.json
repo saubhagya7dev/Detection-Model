@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "kind": "baseline",
+  "settings": {},
+  "created": "2026-12-23T10:00:31.409123+00:00",
+  "sources": {
+    "V": "models/V.pt",
+    "IR": "models/IR.pt"
+  },
+  "results": {
+    "V": {},
+    "IR": {}
+  }
+}

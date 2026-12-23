@@ -25,7 +25,7 @@ class VersionTests(unittest.TestCase):
         (legacy / "IR.pt").touch()
         (legacy / "manifest.json").write_text("{}")
         image = self.reserve("V")
-        self.assertEqual(image.folder, self.directory / "v0007")
+        self.assertEqual(image.folder, self.directory / "v7")
         self.save(image, "V")
         image.publish()
         self.assertEqual(latest("IR", self.root), legacy / "IR.pt")
@@ -43,6 +43,7 @@ class VersionTests(unittest.TestCase):
 
     def test_partial_run_and_sensor_history(self):
         pair = self.reserve("V", "IR")
+        self.assertEqual(pair.folder, self.directory / "v1")
         self.save(pair, "V")
         with self.assertRaises(FileNotFoundError):
             pair.publish()
@@ -51,7 +52,7 @@ class VersionTests(unittest.TestCase):
         pair.publish()
         before = pair.path("V").read_bytes()
         image = self.reserve("V")
-        self.assertEqual(image.folder.name, "v0002")
+        self.assertEqual(image.folder.name, "v2")
         self.save(image, "V")
         link = self.root / "custom/output.pt"
         image.publish({"V": link})

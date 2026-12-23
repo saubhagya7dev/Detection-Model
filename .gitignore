@@ -1,7 +1,9 @@
 .venv/
 __pycache__/
 runs/
-/models/versions/
+/models/versions/*
+!/models/versions/v1/
+!/models/versions/v3/
 
 recordings/
 

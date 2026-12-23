@@ -57,7 +57,7 @@ class Version:
         previous = history(root)
         number = int(previous[0].name[1:]) + 1 if previous else 1
         while True:
-            self.folder = directory / f"v{number:04d}"
+            self.folder = directory / f"v{number}"
             try:
                 self.folder.mkdir()
                 break
