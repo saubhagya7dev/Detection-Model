@@ -1,0 +1,39 @@
+{
+  "version": "v4",
+  "kind": "reviewed",
+  "settings": {
+    "epochs": 5,
+    "batch_size": 8,
+    "lr": 0.0001,
+    "data": "/home/chikoo/Documents/code/Detection-Model/datasets/aerial_v2_Dataset",
+    "extra": "/home/chikoo/Documents/code/Detection-Model/datasets/civilian_fixed_wing",
+    "counts": {
+      "train/AIRPLANE": 3491,
+      "train/BIRD": 2069,
+      "train/DRONE": 3497,
+      "train/HELICOPTER": 688,
+      "train/background": 3384,
+      "val/AIRPLANE": 750,
+      "val/BIRD": 416,
+      "val/DRONE": 749,
+      "val/HELICOPTER": 150,
+      "val/background": 725,
+      "train/FIXED_WING_UAV": 259,
+      "val/FIXED_WING_UAV": 54
+    },
+    "train_count": 13388,
+    "validation_count": 2844,
+    "seed": 42
+  },
+  "created": "2026-12-23T10:50:05.318361+00:00",
+  "sources": {
+    "V": "models/versions/v1/V.pt"
+  },
+  "results": {
+    "V": {
+      "threshold": 0.3,
+      "epoch": 1,
+      "validation_loss": 1.3568637237246195
+    }
+  }
+}
