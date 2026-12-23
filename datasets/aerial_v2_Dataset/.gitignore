@@ -1,4 +1,5 @@
 images/
 labels/
-review/
+review/*
+!review/decisions.csv
 metadata.csv
