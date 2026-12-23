@@ -1,9 +1,9 @@
-"""Fine-tune the visible detector on YOLO and Pascal VOC drone images."""
+"""Fine-tune the visible detector on reviewed four-class or legacy drone images."""
+
 import argparse
 import hashlib
 import math
 import random
-import xml.etree.ElementTree as ET
 from datetime import datetime
 from itertools import batched
 from pathlib import Path
@@ -12,59 +12,14 @@ from time import monotonic
 import cv2
 import torch
 
-from aerial.training_display import Progress, duration, log, style
+from aerial.annotations import read_boxes
+from aerial.model import SIZES, Detector, loss, transform
 from aerial.paths import IMAGES
+from aerial.training_display import Progress, duration, log, style
 from aerial.versions import Version, check_alias, latest
-from detector import CLASSES, SIZES, Detector, loss, transform
 
 DATA = IMAGES / "yolo"
 EXTRA = IMAGES / "test"
-DRONE = CLASSES.index("DRONE")
-
-def yolo_boxes(path):
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if not line.strip():
-            continue
-        label, x, y, w, h = map(float, line.split())
-        if label != 0 or not all(map(math.isfinite, (x, y, w, h))):
-            raise ValueError(f"Invalid drone label in {path}:{number}")
-        yield x-w/2, y-h/2, x+w/2, y+h/2
-
-
-def voc_boxes(path):
-    root = ET.parse(path).getroot()
-    width = int(root.findtext("size/width"))
-    height = int(root.findtext("size/height"))
-    if min(width, height) <= 0:
-        raise ValueError(f"Invalid image size in {path}")
-    for obj in root.findall("object"):
-        if obj.findtext("name", "").strip().lower() not in {"uav", "drone"}:
-            raise ValueError(f"Unexpected class in {path}")
-        # Pascal VOC uses one-based inclusive corners.
-        x, y, xmax, ymax = (int(obj.findtext("bndbox/" + key))
-                           for key in ("xmin", "ymin", "xmax", "ymax"))
-        yield (x-1)/width, (y-1)/height, xmax/width, ymax/height
-
-
-def read_boxes(path):
-    boxes = []
-    cells = set()
-    grid = SIZES["V"] // 16
-    source = voc_boxes if path.suffix == ".xml" else yolo_boxes
-    for number, (left, top, right, bottom) in enumerate(source(path), 1):
-        left, top = max(0., left), max(0., top)
-        right, bottom = min(1., right), min(1., bottom)
-        if left >= right or top >= bottom:
-            raise ValueError(f"Invalid bounding box in {path}:{number}")
-        x, y = (left+right)/2, (top+bottom)/2
-        cell = int(x*grid), int(y*grid)
-        if cell in cells:
-            raise ValueError(f"Overlapping target cells need anchor matching in {path}")
-        cells.add(cell)
-        boxes.append([x, y, right-left, bottom-top, DRONE])
-    if not boxes:
-        raise ValueError(f"Missing annotations in {path}")
-    return torch.tensor(boxes, dtype=torch.float32)
 
 
 def unique_records(folder, labels, seen):
@@ -107,13 +62,13 @@ def batches(records, batch_size):
             images.append(transform(frame, SIZES["V"]))
             targets.append(boxes)
             indices.extend([i] * len(boxes))
-        yield torch.stack(images), torch.cat(targets), torch.tensor(indices)
+        yield torch.stack(images), torch.cat(targets), torch.tensor(indices, dtype=torch.long)
 
 
 def run_epoch(model, records, batch_size, device, optimizer=None):
     training = optimizer is not None
     model.head.train(training)
-    total = 0.
+    total = 0.0
     done = 0
     progress = Progress("Train" if training else "Validate", len(records))
     with torch.set_grad_enabled(training):
@@ -134,7 +89,18 @@ def run_epoch(model, records, batch_size, device, optimizer=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=DATA)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--data", type=Path, default=DATA)
+    source.add_argument(
+        "--reviewed",
+        action="store_true",
+        help="Use reviewed V2 plus the civilian fixed-wing subset",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Load data and run a backward pass without saving or updating weights",
+    )
     parser.add_argument("--weights", type=Path, default=latest("V"))
     parser.add_argument("--output", type=Path, help="Optional link to the numbered checkpoint")
     parser.add_argument("--epochs", type=int, default=10)
@@ -146,12 +112,25 @@ def main():
     check_alias(args.output)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     started = monotonic()
-    print(style("\n  AERIAL MONITOR  /  Visible drone training", "1;36"))
+    print(style("\n  AERIAL MONITOR  /  Visible image training", "1;36"))
     log(datetime.now().astimezone().strftime("%d %b %Y %Z") + "  |  Reading image labels")
     torch.manual_seed(42)
     rng = random.Random(42)
-    extra = EXTRA if args.data.resolve() == DATA.resolve() and EXTRA.exists() else None
-    training, validation = split_dataset(args.data, extra, rng)
+    counts = {}
+    if args.reviewed:
+        from aerial.reviewed import FIXED, V2, load_reviewed
+
+        args.data, extra = V2, FIXED
+        training, validation, counts = load_reviewed()
+        for split in ("train", "val"):
+            log(
+                "  ".join(
+                    f"{key} {value}" for key, value in counts.items() if key.startswith(split + "/")
+                )
+            )
+    else:
+        extra = EXTRA if args.data.resolve() == DATA.resolve() and EXTRA.exists() else None
+        training, validation = split_dataset(args.data, extra, rng)
     checkpoint = torch.load(args.weights, map_location="cpu", weights_only=True)
     if checkpoint["sensor"] != "V":
         parser.error("Expected visible-light weights")
@@ -163,9 +142,38 @@ def main():
     log(f"{hardware}  |  {len(training):,} train  |  {len(validation):,} validation")
     log(f"{args.epochs} epochs  |  Batch size {args.batch_size}  |  Learning rate {args.lr:g}")
     log(f"Starting weights  {args.weights}")
-    version = Version("images", {"V": args.weights}, dict(
-        epochs=args.epochs, batch_size=args.batch_size, lr=args.lr, data=args.data,
-        extra=extra, train_count=len(training), validation_count=len(validation), seed=42))
+    if args.check:
+        # Include negatives and multi-object images even though manifests are sorted.
+        sample = [next((r for r in training if len(r[1]) == n), training[0]) for n in (0, 2, 1)] + [
+            training[-1]
+        ]
+        sample = (sample + training)[: args.batch_size]
+        images, targets, indices = next(batches(sample, args.batch_size))
+        model.head.train()
+        value = loss(model(images.to(device)), targets.to(device), indices.to(device))
+        value.backward()
+        if not torch.isfinite(value) or not all(
+            torch.isfinite(p.grad).all() for p in model.head.parameters()
+        ):
+            raise ValueError("Nonfinite loss or gradients")
+        run_epoch(model, validation[: args.batch_size], args.batch_size, device)
+        log("Check passed. No weights saved.")
+        return
+    version = Version(
+        "reviewed" if args.reviewed else "images",
+        {"V": args.weights},
+        {
+            "epochs": args.epochs,
+            "batch_size": args.batch_size,
+            "lr": args.lr,
+            "data": args.data,
+            "extra": extra,
+            "counts": counts,
+            "train_count": len(training),
+            "validation_count": len(validation),
+            "seed": 42,
+        },
+    )
     output = version.path("V")
     best = math.inf
     best_epoch = 0
@@ -182,20 +190,27 @@ def main():
             best_epoch = epoch
             temp = output.with_suffix(".pt.tmp")
             with temp.open("xb") as stream:
-                torch.save(dict(sensor="V", state=model.state_dict(), epoch=epoch,
-                                threshold=checkpoint.get("threshold", .3),
-                                validation_loss=best), stream)
+                torch.save(
+                    {
+                        "sensor": "V",
+                        "state": model.state_dict(),
+                        "epoch": epoch,
+                        "threshold": checkpoint.get("threshold", 0.3),
+                        "validation_loss": best,
+                    },
+                    stream,
+                )
             temp.replace(output)
             log(f"New best  |  Validation loss {best:.4f}  |  Checkpoint saved", "1;32")
         now = monotonic()
         remaining = (now - loop_start) / epoch * (args.epochs - epoch)
-        summary = f"Train {train_loss:.4f}  |  Validation {val_loss:.4f}  |  {duration(now-epoch_start)}"
+        summary = f"Train {train_loss:.4f}  |  Validation {val_loss:.4f}  |  {duration(now - epoch_start)}"
         if epoch < args.epochs:
             summary += f"  |  Run ETA {duration(remaining)}"
         log(summary)
     print()
     version.publish({"V": args.output})
-    log(f"Training complete  |  Total time {duration(monotonic()-started)}", "1;32")
+    log(f"Training complete  |  Total time {duration(monotonic() - started)}", "1;32")
     log(f"Best epoch {best_epoch}/{args.epochs}  |  Validation loss {best:.4f}")
     log(f"Saved model  {output}")
 
