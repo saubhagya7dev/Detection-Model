@@ -1,0 +1,9 @@
+path: /home/chikoo/Documents/code/Detection-Model/datasets/aerial_v2_Dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: AIRPLANE
+  1: BIRD
+  2: DRONE
+  3: HELICOPTER
